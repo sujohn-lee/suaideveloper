@@ -1,0 +1,86 @@
+<?xml version="1.0"?>
+<robot name="simtofly_gimbal">
+
+  <!-- Root frame provided by the existing MAVROS TF tree -->
+  <link name="base_link"/>
+
+  <!-- Existing MAVROS base_link is the root frame. -->
+
+  <link name="gimbal_base_link"/>
+
+  <!-- Gazebo include pose: 0 -0.01 -0.124923 90 0 90 degrees -->
+  <joint name="gimbal_mount" type="fixed">
+    <parent link="base_link"/>
+    <child link="gimbal_base_link"/>
+    <origin xyz="0 -0.01 -0.124923"
+            rpy="1.57079632679 0 1.57079632679"/>
+  </joint>
+
+  <!-- YAW -->
+  <link name="yaw_joint_frame"/>
+  <link name="yaw_link"/>
+
+  <joint name="yaw_joint" type="revolute">
+    <parent link="gimbal_base_link"/>
+    <child link="yaw_joint_frame"/>
+    <origin xyz="0.0105 0.065 -0.002" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-3.1415926" upper="3.1415926"
+           effort="1" velocity="1"/>
+  </joint>
+
+  <joint name="yaw_link_offset" type="fixed">
+    <parent link="yaw_joint_frame"/>
+    <child link="yaw_link"/>
+    <origin xyz="-0.0105 -0.065 0.002" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ROLL -->
+  <link name="roll_joint_frame"/>
+  <link name="roll_link"/>
+
+  <joint name="roll_joint" type="revolute">
+    <parent link="yaw_link"/>
+    <child link="roll_joint_frame"/>
+    <origin xyz="0.0099 0.002 -0.05" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.1415926" upper="3.1415926"
+           effort="1" velocity="1"/>
+  </joint>
+
+  <joint name="roll_link_offset" type="fixed">
+    <parent link="roll_joint_frame"/>
+    <child link="roll_link"/>
+    <origin xyz="-0.0099 -0.002 0.05" rpy="0 0 0"/>
+  </joint>
+
+  <!-- PITCH -->
+  <link name="pitch_joint_frame"/>
+  <link name="pitch_link"/>
+
+  <joint name="pitch_joint" type="revolute">
+    <parent link="roll_link"/>
+    <child link="pitch_joint_frame"/>
+    <origin xyz="0.045 0.0021 0.0199" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-3.1415926" upper="3.1415926"
+           effort="1" velocity="1"/>
+  </joint>
+
+  <joint name="pitch_link_offset" type="fixed">
+    <parent link="pitch_joint_frame"/>
+    <child link="pitch_link"/>
+    <origin xyz="-0.045 -0.0021 -0.0199" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Gazebo camera sensor pose on pitch_link -->
+  <link name="camera_optical_frame"/>
+
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="pitch_link"/>
+    <child link="camera_optical_frame"/>
+    <origin xyz="0 0 0"
+            rpy="-1.5700000000001126 -1.5700000000001271 0"/>
+  </joint>
+
+</robot>
